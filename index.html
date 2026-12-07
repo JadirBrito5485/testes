@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -10,7 +11,6 @@
 <link rel="preconnect" href="https://namoro-f18ac-default-rtdb.firebaseio.com">
 
 <style>
-
 *{box-sizing:border-box}
 
 body{
@@ -58,14 +58,13 @@ height:26px;
 fill:#ff0000;
 }
 
-/* APOIO PIX DISCRETO */
+/* PIX NO RODAPÉ */
 
 .apoio-pix{
 max-width:850px;
-margin:0 auto 20px;
-padding:8px 10px 15px;
+margin:0 auto;
+padding:20px 15px 30px;
 text-align:center;
-border-bottom:1px solid #222;
 }
 
 .apoio-pix p{
@@ -88,6 +87,15 @@ border-radius:4px;
 padding:5px 9px;
 font-size:10px;
 margin-left:5px;
+}
+
+.apoio-pix a{
+color:#bbb;
+text-decoration:none;
+}
+
+.apoio-pix a:hover{
+color:#fff;
 }
 
 #mensagemPix{
@@ -222,14 +230,13 @@ padding:12px 18px;
 margin-bottom:25px;
 }
 
-
-
 /* RODAPÉ */
 
 footer{
 position:relative;
 min-height:80px;
 border-top:1px solid #222;
+background:#000;
 }
 
 .adminA{
@@ -430,21 +437,13 @@ grid-template-columns:repeat(2,1fr);
 @media(max-width:550px){
 
 .grade{grid-template-columns:1fr}
-
 main{padding:10px 0}
-
 .artigo-texto{font-size:16px}
-
 .painel{padding:15px}
-
 .linha{flex-wrap:wrap}
-
 .linha-acoes{width:100%}
-
 .topo-youtube a{font-size:11px}
-
 .apoio-pix p{font-size:11px}
-
 .apoio-pix strong{font-size:12px}
 
 }
@@ -478,28 +477,6 @@ ACOMPANHE NOSSOS ESTUDOS NO YOUTUBE
 
 <section id="paginaInicial">
 
-<div class="apoio-pix">
-
-<p>
-Se você gostou do conteúdo e deseja novos temas
-como este, faça a sua doação voluntária via Pix.
-</p>
-
-<strong>Pix: 08167820912 — Jadir Brito</strong>
-
-<button type="button" id="copiarPix">
-COPIAR PIX
-</button>
-
-<div id="mensagemPix" role="status"></div>
-
-<p style="margin-top:8px">
-Acompanhe também os estudos no canal do YouTube
-e seja edificado.
-</p>
-
-</div>
-
 <p id="estado" class="aviso">
 Carregando estudos...
 </p>
@@ -516,7 +493,7 @@ CARREGAR MAIS ESTUDOS
 
 </section>
 
-<!-- ARTIGO SEM PIX -->
+<!-- ARTIGO COMPLETO -->
 
 <article id="paginaArtigo" class="artigo">
 
@@ -536,7 +513,39 @@ VER OUTROS ESTUDOS
 
 </main>
 
+<!-- RODAPÉ COM PEDIDO DE DOAÇÃO -->
+
 <footer>
+
+<div class="apoio-pix">
+
+<p>
+Se você gostou do conteúdo e deseja novos temas
+como este, faça a sua doação voluntária via Pix.
+</p>
+
+<strong>Pix: 08167820912 — Jadir Brito</strong>
+
+<button type="button" id="copiarPix">
+COPIAR PIX
+</button>
+
+<div id="mensagemPix" role="status"></div>
+
+<p style="margin-top:8px">
+
+<a href="https://www.youtube.com/@jadirbritooficial"
+target="_blank"
+rel="noopener noreferrer">
+
+Acompanhe também os estudos no canal do YouTube
+e seja edificado.
+
+</a>
+
+</p>
+
+</div>
 
 <button class="adminA" id="abrirADM" title="Administrador">
 A
@@ -596,9 +605,7 @@ e o tempo de leitura.
 <div class="filtros">
 
 <button data-periodo="hoje">HOJE</button>
-
 <button data-periodo="7">7 DIAS</button>
-
 <button data-periodo="30">30 DIAS</button>
 
 <button data-periodo="todos" class="ativo">
@@ -610,35 +617,23 @@ TODOS
 <div class="estat-grade">
 
 <div class="estat-card">
-
 <div class="estat-numero" id="totalVisitantes">0</div>
-
 <div class="estat-label">VISITANTES ÚNICOS</div>
-
 </div>
 
 <div class="estat-card">
-
 <div class="estat-numero" id="totalVisitas">0</div>
-
 <div class="estat-label">VISITAS AO SITE</div>
-
 </div>
 
 <div class="estat-card">
-
 <div class="estat-numero" id="totalLeituras">0</div>
-
 <div class="estat-label">ESTUDOS ABERTOS</div>
-
 </div>
 
 <div class="estat-card">
-
 <div class="estat-numero" id="tempoMedio">0min</div>
-
 <div class="estat-label">TEMPO MÉDIO POR VISITA</div>
-
 </div>
 
 </div>
@@ -672,23 +667,18 @@ TODOS
 <input id="estudoID" type="hidden">
 
 <label>Título do estudo</label>
-
 <input id="estudoTitulo">
 
 <label>Imagem de capa (URL)</label>
-
 <input id="estudoCapa">
 
 <label>Descrição resumida</label>
-
 <textarea id="estudoResumo"></textarea>
 
 <label>Conteúdo completo</label>
-
 <textarea id="estudoTexto"></textarea>
 
 <label>Imagens adicionais (uma URL por linha)</label>
-
 <textarea id="estudoImagens"></textarea>
 
 <div class="botoes">
@@ -732,7 +722,6 @@ SALVAR ORDEM
 document.getElementById("copiarPix").onclick=async function(){
 
 const chave="08167820912";
-
 const mensagem=document.getElementById("mensagemPix");
 
 try{
@@ -740,7 +729,6 @@ try{
 await navigator.clipboard.writeText(chave);
 
 this.textContent="COPIADO!";
-
 mensagem.textContent="Chave Pix copiada.";
 
 }catch(e){
@@ -768,7 +756,6 @@ campo.remove();
 if(copiado){
 
 this.textContent="COPIADO!";
-
 mensagem.textContent="Chave Pix copiada.";
 
 }else{
@@ -809,15 +796,11 @@ measurementId:"G-1YLR1JNZYY"
 };
 
 const app=initializeApp(firebaseConfig);
-
 const db=getDatabase(app);
-
 const $=id=>document.getElementById(id);
 
 const estudosRef=ref(db,"restaurar/estudos");
-
 const ordemRef=ref(db,"restaurar/ordemEstudos");
-
 const visitasRef=ref(db,"restaurar/estatisticas/visitas");
 
 let auth=null;
@@ -872,31 +855,22 @@ visitanteId=idAleatorio();
 }
 
 const visitaId=push(visitasRef).key;
-
 const inicioVisita=Date.now();
 
 function titulo(e){
-
 return e.titulo||"Estudo bíblico";
-
 }
 
 function capa(e){
-
 return e.capa||e.imagem||"";
-
 }
 
 function resumo(e){
-
 return e.resumo||e.descricao||"";
-
 }
 
 function conteudo(e){
-
 return e.texto||e.conteudo||"";
-
 }
 
 function imagens(e){
@@ -984,13 +958,9 @@ ultimoRegistroEstatisticas=Date.now();
 const dados={
 
 visitante:visitanteId,
-
 inicio:inicioVisita,
-
 atualizadoEm:Date.now(),
-
 segundos:Math.round(segundosSessao),
-
 aberturas:{...aberturas},
 
 estudos:Object.fromEntries(
@@ -1146,13 +1116,9 @@ if(urlValida(capa(e))){
 const img=document.createElement("img");
 
 img.loading="lazy";
-
 img.decoding="async";
-
 img.alt=titulo(e);
-
 img.src=capa(e);
-
 img.onerror=()=>img.remove();
 
 card.append(img);
@@ -1260,15 +1226,10 @@ if(!urlValida(url))return;
 const img=document.createElement("img");
 
 img.alt=alt;
-
 img.className="artigo-imagem";
-
 img.loading="lazy";
-
 img.decoding="async";
-
 img.src=url;
-
 img.onerror=()=>img.remove();
 
 area.append(img);
