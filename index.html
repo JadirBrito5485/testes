@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -80,6 +79,9 @@ main{padding:15px 0}
 .linha-acoes{width:100%}
 .whatsapp{font-size:11px;padding:12px 14px;bottom:15px;left:12px}
 }
+.card{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.apoio{max-width:850px;margin:35px auto 15px;padding:24px;border:1px solid #333;border-radius:10px;background:#101010;text-align:center;line-height:1.7}
+.apoio h2{color:#d4aa55;font-size:20px;margin:0 0 12px}.apoio strong{display:block;font-size:23px;letter-spacing:1px}.apoio a{display:inline-block;text-decoration:none;margin-top:8px;background:#b51c1c;color:white}.apoio p{color:#ddd}.apoio .btn{margin:8px}.mais{display:block;margin:24px auto}.mais[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -88,15 +90,18 @@ main{padding:15px 0}
 <section id="paginaInicial">
 <p id="estado" class="aviso">Carregando estudos...</p>
 <div id="gradeEstudos" class="grade"></div>
+<button id="maisEstudos" class="btn mais" hidden>CARREGAR MAIS ESTUDOS</button>
 </section>
 
 <article id="paginaArtigo" class="artigo">
 <button class="voltar" id="voltar">← VOLTAR AOS ESTUDOS</button>
 <h1 id="artigoTitulo"></h1>
 <div id="artigoConteudo"></div>
+<section class="apoio"><h2>APOIE ESTE TRABALHO</h2><p>Se você gostou do conteúdo e deseja que novos temas como este sejam publicados, faça a sua doação voluntária via Pix.</p><span>CHAVE PIX</span><strong>08167820912</strong><div>Jadir Brito</div><button type="button" class="btn copiarPix">COPIAR CHAVE PIX</button><span class="pixStatus" role="status"></span><p>Acompanhe também os estudos no canal do YouTube e seja edificado.</p><a class="btn" href="https://www.youtube.com/@jadirbritooficial" target="_blank" rel="noopener noreferrer">ACESSAR CANAL DO YOUTUBE</a></section>
 <button class="btn" id="verOutros" style="margin-top:35px">VER OUTROS ESTUDOS</button>
 </article>
 </main>
+<script>document.querySelectorAll(".copiarPix").forEach(b=>b.addEventListener("click",async()=>{const status=b.parentElement.querySelector(".pixStatus");try{await navigator.clipboard.writeText("08167820912");status.textContent=" Chave copiada!"}catch(e){status.textContent=" Copie manualmente a chave acima."}}));</script>
 
 <a class="whatsapp" href="https://wa.me/5547988233530" target="_blank" rel="noopener noreferrer" aria-label="Oração e Aconselhamento">
 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -206,9 +211,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {
 getDatabase,ref,onValue,push,set,update,remove
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import {
-getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
 
 const firebaseConfig={
 apiKey:"AIzaSyAWs1MDxOQYjqZ5LlzC4IlXscyDs-N9xfM",
@@ -223,7 +226,9 @@ measurementId:"G-1YLR1JNZYY"
 
 const app=initializeApp(firebaseConfig);
 const db=getDatabase(app);
-const auth=getAuth(app);
+let auth={currentUser:null},signInWithEmailAndPassword,signOut,onAuthStateChanged;
+let authPromise;
+function carregarAuth(){return authPromise||(authPromise=import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js").then(m=>{auth=m.getAuth(app);signInWithEmailAndPassword=m.signInWithEmailAndPassword;signOut=m.signOut;onAuthStateChanged=m.onAuthStateChanged;onAuthStateChanged(auth,atualizarPainel)}).catch(e=>{authPromise=null;throw e}))}
 const $=id=>document.getElementById(id);
 const estudosRef=ref(db,"restaurar/estudos");
 const ordemRef=ref(db,"restaurar/ordemEstudos");
@@ -231,6 +236,9 @@ const visitasRef=ref(db,"restaurar/estatisticas/visitas");
 
 let estudos={},ordem=[],ordemEdicao=[];
 let carregado=false;
+let limiteEstudos=12;
+let renderPendente=false;
+function agendarRender(){if(renderPendente)return;renderPendente=true;requestAnimationFrame(()=>{renderPendente=false;renderizar()})}
 let visitas={},periodo="todos";
 let cancelarEscutaVisitas=null;
 let estudoAtual=null;
@@ -367,7 +375,9 @@ grade.replaceChildren();
 const lista=obterOrdem();
 $("estado").textContent=lista.length?"":"Nenhum estudo cadastrado.";
 
-for(const id of lista){
+const fragmento=document.createDocumentFragment();
+$("maisEstudos").hidden=lista.length<=limiteEstudos;
+for(const id of lista.slice(0,limiteEstudos)){
 const e=estudos[id];
 if(!e)continue;
 const card=document.createElement("article");
@@ -394,14 +404,16 @@ b.textContent="LER ESTUDO COMPLETO";
 b.onclick=()=>abrirEstudo(id);
 corpo.append(h,p,b);
 card.append(corpo);
-grade.append(card);
+fragmento.append(card);
 }
 
+grade.append(fragmento);
 const id=new URLSearchParams(location.search).get("estudo");
 if(id&&estudos[id]&&estudoAtual!==id)mostrarEstudo(id);
-if(auth.currentUser)renderADM();
+if(auth.currentUser&&$("modal").classList.contains("aberto"))renderADM();
 }
 
+$("maisEstudos").onclick=()=>{limiteEstudos+=12;renderizar()};
 function adicionarImagem(area,url,alt){
 if(!urlValida(url))return;
 const img=document.createElement("img");
@@ -572,9 +584,9 @@ visitas={};
 
 /* ADMINISTRADOR */
 
-$("abrirADM").onclick=()=>{
+$("abrirADM").onclick=async()=>{
 $("modal").classList.add("aberto");
-atualizarPainel();
+try{await carregarAuth();atualizarPainel()}catch(e){$("erroLogin").textContent="Não foi possível carregar a autenticação."}
 };
 
 $("fecharADM").onclick=()=>{
@@ -598,6 +610,7 @@ pararEstatisticas();
 
 $("entrarFirebase").onclick=async()=>{
 try{
+await carregarAuth();
 await signInWithEmailAndPassword(
 auth,$("email").value.trim(),$("senhaFirebase").value
 );
@@ -613,7 +626,6 @@ await signOut(auth);
 atualizarPainel();
 };
 
-onAuthStateChanged(auth,atualizarPainel);
 
 function limpar(){
 [
@@ -781,7 +793,7 @@ onValue(estudosRef,s=>{
 estudos=s.val()||{};
 carregado=true;
 salvarCache();
-renderizar();
+agendarRender();
 },e=>{
 $("estado").textContent="Erro ao carregar: "+e.message;
 });
@@ -790,7 +802,7 @@ onValue(ordemRef,s=>{
 ordem=s.val()||[];
 ordemEdicao=[];
 salvarCache();
-if(carregado)renderizar();
+if(carregado)agendarRender();
 },e=>console.warn(e));
 
 </script>
